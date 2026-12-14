@@ -146,7 +146,13 @@ textarea:focus { border-color: #D91E2E !important; box-shadow: 0 0 0 2px rgba(21
 # ---------------------------------------------------------------
 # Data settings
 # ---------------------------------------------------------------
-DATA_FILE = Path(__file__).resolve().parent / "data.csv"
+# Looks for data.csv first, then tickets.csv, in the same folder as this file
+APP_FOLDER = Path(__file__).resolve().parent
+DATA_FILE = next(
+    (APP_FOLDER / name for name in ["data.csv", "tickets.csv"]
+     if (APP_FOLDER / name).exists()),
+    APP_FOLDER / "data.csv"
+)
 
 REQUIRED_COLUMNS = ["record_id", "employee_question", "policy_topic"]
 
@@ -244,7 +250,7 @@ def show_hero(total_rows=None):
 # ---------------------------------------------------------------
 if not DATA_FILE.exists():
     show_hero()
-    st.error("Could not find data.csv. Put data.csv in the same folder as app.py.")
+    st.error("Could not find data.csv (or tickets.csv). Put your CSV file in the same folder as app.py.")
     st.stop()
 
 try:
